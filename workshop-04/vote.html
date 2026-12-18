@@ -45,6 +45,8 @@
   @media (max-width:380px){.wrap{padding-left:15px;padding-right:15px}.team-btn{grid-template-columns:50px 1fr 16px;padding:12px}.badge{width:50px;height:50px}.members{font-size:10px}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3SAItVuRc1oSPm06",ck:"3SAItVuRc1oSPm06",autoTrack:true})</script>
 </head>
 <body>
 <noscript><div class="noscript">请开启浏览器 JavaScript 后参与投票。</div></noscript>
@@ -93,7 +95,7 @@
     D:{title:'销售场景',members:'Lily · 钟舒乔 · 汪丽娜 · 庄珂嘉 · Ava'}
   };
   const $ = id => document.getElementById(id);
-  let self = null;
+  let myTeam = null;
 
   function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
   function teamCard(t,action){
@@ -104,11 +106,11 @@
     button.addEventListener('click',action);return button;
   }
   function renderSelf(){const box=$('self-list');box.innerHTML='';TEAMS.forEach(t=>box.appendChild(teamCard(t,()=>pickSelf(t))));}
-  function pickSelf(t){self=t;$('self-label').textContent=`${t} 组 · ${META[t].title}`;const box=$('vote-list');box.innerHTML='';TEAMS.filter(x=>x!==t).forEach(x=>box.appendChild(teamCard(x,()=>submitVote(x))));$('err').textContent='';show('screen-vote');window.scrollTo({top:0,behavior:'smooth'});}
-  function resetSelf(){self=null;$('err').textContent='';show('screen-self');window.scrollTo({top:0,behavior:'smooth'});}
+  function pickSelf(t){myTeam=t;$('self-label').textContent=`${t} 组 · ${META[t].title}`;const box=$('vote-list');box.innerHTML='';TEAMS.filter(x=>x!==t).forEach(x=>box.appendChild(teamCard(x,()=>submitVote(x))));$('err').textContent='';show('screen-vote');window.scrollTo({top:0,behavior:'smooth'});}
+  function resetSelf(){myTeam=null;$('err').textContent='';show('screen-self');window.scrollTo({top:0,behavior:'smooth'});}
   function finish(team){$('voted-label').textContent=`你投给了 ${team} 组 · ${META[team].title}`;show('screen-done');window.scrollTo({top:0,behavior:'smooth'});}
   async function submitVote(team){
-    if(!self||team===self)return;
+    if(!myTeam||team===myTeam)return;
     if(localStorage.getItem(LS_KEY)){restoreVote();return;}
     $('err').textContent='';document.querySelectorAll('#vote-list .team-btn').forEach(b=>b.classList.add('loading'));
     try{
@@ -119,7 +121,7 @@
         if(!response.ok)throw new Error(`HTTP ${response.status}`);
         const data=await response.json();count=data.value||0;
       }
-      localStorage.setItem(LS_KEY,JSON.stringify({self,voted:team,ts:Date.now(),count}));finish(team);
+      localStorage.setItem(LS_KEY,JSON.stringify({self: myTeam,voted:team,ts:Date.now(),count}));finish(team);
     }catch(error){console.warn(error);$('err').textContent='提交失败，请检查网络后再试一次';document.querySelectorAll('#vote-list .team-btn').forEach(b=>b.classList.remove('loading'));}
   }
   function restoreVote(){

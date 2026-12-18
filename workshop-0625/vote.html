@@ -72,6 +72,8 @@
   .footer { text-align: center; margin-top: auto; padding-top: 34px; color: var(--muted); font-size: 11px; letter-spacing: .5px; }
   .err { color: #f87171; font-size: 13px; margin-top: 14px; text-align: center; min-height: 18px; }
 </style>
+<script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"3SAItVuRc1oSPm06",ck:"3SAItVuRc1oSPm06",autoTrack:true})</script>
 </head>
 <body>
 <div class="wrap">
@@ -143,10 +145,10 @@
     }
   } catch (e) { localStorage.removeItem(LS_KEY); }
 
-  let self = null;
+  let myTeam = null;
 
   function pickSelf(team) {
-    self = team;
+    myTeam = team;
     $('self-label').textContent = `${TEAM_META[team].name} · ${TEAM_META[team].title}`;
     const others = TEAMS.filter(t => t !== team);
     const box = $('vote-btns');
@@ -166,13 +168,13 @@
   }
 
   function resetSelf() {
-    self = null;
+    myTeam = null;
     $('err').textContent = '';
     show('screen-self');
   }
 
   async function submitVote(team) {
-    if (!self || team === self) return;
+    if (!myTeam || team === myTeam) return;
     if (localStorage.getItem(LS_KEY)) { show('screen-done'); return; }
     $('err').textContent = '';
     document.querySelectorAll('#vote-btns .team-btn').forEach(b => b.classList.add('loading'));
@@ -180,7 +182,7 @@
       const r = await fetch(`${API}/hit/${NS}/team-${team.toLowerCase()}`, { method: 'GET', cache: 'no-store' });
       if (!r.ok) throw new Error('网络错误');
       const data = await r.json();
-      localStorage.setItem(LS_KEY, JSON.stringify({ self, voted: team, ts: Date.now(), count: data.value }));
+      localStorage.setItem(LS_KEY, JSON.stringify({ self: myTeam, voted: team, ts: Date.now(), count: data.value }));
       $('voted-label').textContent = `${TEAM_META[team].name} · ${TEAM_META[team].title}`;
       show('screen-done');
     } catch (e) {
