@@ -3,7 +3,7 @@
 - Build: Staticrypt 3.5.4
 - Cohort: Lipro 1224
 - Password gate: Cohort 01 dark-star template
-- Protected pages: 10
+- Protected pages: 11
 - Remember window: 7 days
 - Source of truth: the matching `workshop-*-source/` directory in the private vault
 
